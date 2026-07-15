@@ -1,58 +1,44 @@
-# ── Python ────────────────────────────────────────────────────────
+# Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.pyw
 .Python
-
-# ── Virtual environments ──────────────────────────────────────────
-env/
-venv/
 .venv/
-ENV/
-.env.bak
-
-# ── Build / packaging ─────────────────────────────────────────────
+venv/
+env/
 *.egg-info/
 dist/
 build/
-*.egg
-MANIFEST
-wheels/
 
-# ── Environment & secrets ─────────────────────────────────────────
+# Environment & secrets
 .env
 *.env.local
-*.env.production
 
-# ── User data (uploads & FAISS indices) ──────────────────────────
+# User data (runtime generated)
 uploads/
 database/
 
-# ── HuggingFace model cache ───────────────────────────────────────
-.cache/
-models/
+# Node.js
+node_modules/
+npm-debug.log*
 
-# ── Logs ──────────────────────────────────────────────────────────
-*.log
-logs/
+# React build output
+client/dist/
 
-# ── IDE ───────────────────────────────────────────────────────────
+# Server temp uploads
+server/temp_uploads/
+
+# IDE
 .vscode/
 .idea/
 *.swp
-*.swo
-*~
 
-# ── OS ────────────────────────────────────────────────────────────
+# OS
 .DS_Store
-.DS_Store?
 Thumbs.db
-ehthumbs.db
-desktop.ini
 
-# ── Testing ───────────────────────────────────────────────────────
-.pytest_cache/
-.coverage
-htmlcov/
+# Logs
+*.log
+logs/
+
+# HuggingFace model cache
+.cache/

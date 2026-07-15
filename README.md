@@ -1,199 +1,139 @@
-# AI Research Assistant Agent
+# AI Research Assistant Agent — Full Stack
 
-A production-ready AI-powered web application for deep analysis of research papers using **Retrieval-Augmented Generation (RAG)**, **LangChain**, **FAISS**, and **Large Language Models**.
+A production-ready AI-powered research paper analyser built with **React + Node.js + Flask**.
 
----
+## Architecture
 
-## Features
-
-| Feature | Description |
-|---|---|
-| **PDF Upload** | Upload research papers up to 50 MB with drag-and-drop |
-| **Structured Summary** | Abstract, Detailed Summary, Key Contributions, Limitations, Future Work |
-| **Keyword Extraction** | Categorized: Primary Keywords, Methods, Datasets/Metrics, Domain Concepts |
-| **Intelligent Q&A** | RAG-based Q&A — answers grounded strictly in the document |
-| **Key Insights** | Core insights, technical innovation, empirical findings, broader impact |
-| **Novelty Assessment** | AI-assessed novelty score and differentiators |
-| **Chat History** | Persistent Q&A history with timestamps and source counts |
-| **Export** | Download summary as PDF, export keywords as JSON |
-| **FAISS Vector DB** | Per-session semantic vector index for fast retrieval |
-
----
-
-## Technology Stack
-
-- **Backend**: Python 3.10+, Flask 3.0
-- **AI/ML**: LangChain, HuggingFace (`all-MiniLM-L6-v2`), OpenAI / Google Gemini
-- **Vector DB**: FAISS (Facebook AI Similarity Search)
-- **PDF Processing**: PyPDFLoader, RecursiveCharacterTextSplitter
-- **Frontend**: HTML5, Bootstrap 5, Vanilla JavaScript
-- **PDF Export**: ReportLab
-
----
+```
+┌─────────────────────┐     ┌──────────────────────┐     ┌─────────────────────────┐
+│   React Frontend    │────▶│  Express API Server  │────▶│   Flask AI Engine       │
+│   (Vite, port 3000) │◀────│  (Node.js, port 4000)│◀────│   (Python, port 5000)   │
+│                     │     │                      │     │                         │
+│  • Home Page        │     │  • /api/upload       │     │  • PyPDFLoader          │
+│  • Upload Page      │     │  • /api/summarize    │     │  • HuggingFace Embed    │
+│  • Dashboard        │     │  • /api/keywords     │     │  • FAISS Vector Store   │
+│  • React Router     │     │  • /api/insights     │     │  • Gemini LLM           │
+│  • react-markdown   │     │  • /api/ask          │     │  • LangChain RAG        │
+│  • react-dropzone   │     │  • /api/chat-history │     │  • Auto model fallback  │
+└─────────────────────┘     └──────────────────────┘     └─────────────────────────┘
+```
 
 ## Project Structure
 
 ```
 ai_research_assistant/
-├── app.py                    # Flask application & API routes
-├── config.py                 # Configuration & environment settings
-├── requirements.txt          # Python dependencies
-├── .env.example              # Environment variable template
-├── uploads/                  # Uploaded PDF files (git-ignored)
-├── database/                 # FAISS indices (git-ignored)
-├── static/
-│   ├── css/style.css         # Complete UI stylesheet
-│   └── js/
-│       ├── upload.js         # Upload page logic
-│       └── dashboard.js      # Dashboard logic (summary, Q&A, keywords)
-├── templates/
-│   ├── index.html            # Landing page
-│   ├── upload.html           # PDF upload page
-│   └── dashboard.html        # Analysis dashboard
-└── modules/
-    ├── pdf_loader.py         # PDF text extraction (PyPDFLoader)
-    ├── text_splitter.py      # RecursiveCharacterTextSplitter
-    ├── embeddings.py         # HuggingFace embeddings
-    ├── vector_store.py       # FAISS vector store management
-    ├── summarizer.py         # LLM-based summarization
-    ├── keyword_extractor.py  # Keyword & concept extraction
-    ├── rag_chain.py          # LangChain RetrievalQA pipeline
-    ├── prompt_templates.py   # Custom prompt templates
-    └── llm_provider.py       # OpenAI / Gemini LLM factory
+├── start_fullstack.bat          ← Start all 3 servers at once
+│
+├── client/                      ← React Frontend (Vite)
+│   ├── src/
+│   │   ├── main.jsx
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   ├── pages/
+│   │   │   ├── HomePage.jsx
+│   │   │   ├── UploadPage.jsx
+│   │   │   └── Dashboard.jsx
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── AiLoader.jsx
+│   │   │   ├── KeywordCloud.jsx
+│   │   │   └── MarkdownRenderer.jsx
+│   │   └── services/
+│   │       └── api.js           ← All axios API calls
+│   ├── vite.config.js
+│   └── package.json
+│
+├── server/                      ← Express API Server (Node.js)
+│   ├── index.js
+│   ├── routes/
+│   │   ├── upload.js
+│   │   ├── analysis.js
+│   │   ├── chat.js
+│   │   └── sessionInfo.js
+│   ├── middleware/
+│   │   ├── validateSession.js
+│   │   └── errorHandler.js
+│   ├── services/
+│   │   └── flaskProxy.js        ← Proxies all AI calls to Flask
+│   ├── .env
+│   └── package.json
+│
+└── ai_research_assistant/       ← Flask AI Engine (Python)
+    ├── app.py
+    ├── .env                     ← GOOGLE_API_KEY goes here
+    ├── modules/
+    │   ├── llm_provider.py
+    │   ├── pdf_loader.py
+    │   ├── text_splitter.py
+    │   ├── embeddings.py
+    │   ├── vector_store.py
+    │   ├── summarizer.py
+    │   ├── keyword_extractor.py
+    │   ├── rag_chain.py
+    │   └── prompt_templates.py
+    └── requirements.txt
 ```
 
----
+## Quick Start
 
-## Installation & Setup
-
-### 1. Clone the repository
-
+### 1. Install Python dependencies
+In the root directory, activate the virtual environment and install dependencies:
 ```bash
-git clone <repo-url>
-cd ai_research_assistant
-```
+# On Windows:
+.venv\Scripts\activate
+pip install -r requirements.txt
 
-### 2. Create and activate a virtual environment
-
-```bash
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+# On macOS/Linux:
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> **Note:** First run downloads the `all-MiniLM-L6-v2` model (~90 MB). This is cached locally.
+### 2. Set your Gemini API key
+Edit `.env` in the root directory:
+```
+GOOGLE_API_KEY=your_key_here
+```
+Free key: https://aistudio.google.com/app/apikey
 
-### 4. Configure environment variables
-
+### 3. Install Node.js dependencies
 ```bash
-cp .env.example .env
+cd server  && npm install
+cd ../client && npm install
 ```
 
-Edit `.env` and add your API key:
+### 4. Start everything
+Double-click **`start_fullstack.bat`** — it launches all 3 servers and opens the browser.
 
-**Using Google Gemini (recommended — has a free tier):**
-```env
-LLM_PROVIDER=gemini
-GOOGLE_API_KEY=your_google_api_key_here
-```
-Get a free key at [Google AI Studio](https://aistudio.google.com/app/apikey).
-
-**Using OpenAI:**
-```env
-LLM_PROVIDER=openai
-OPENAI_API_KEY=your_openai_api_key_here
-```
-
-### 5. Run the application
-
+Or manually in 3 terminals:
 ```bash
+# Terminal 1 — Flask AI engine (in project root)
+.venv\Scripts\activate
 python app.py
+
+# Terminal 2 — Express server
+cd server && node index.js
+
+# Terminal 3 — React dev server
+cd client && npm run dev
 ```
 
-Open your browser at: **http://localhost:5000**
+Open: **http://localhost:3000**
 
----
-
-## RAG Pipeline
+## API Flow
 
 ```
-PDF Upload
-    │
-    ▼
-PyPDFLoader → extract text (page-by-page)
-    │
-    ▼
-RecursiveCharacterTextSplitter → chunks (1000 chars, 200 overlap)
-    │
-    ▼
-HuggingFace all-MiniLM-L6-v2 → embedding vectors
-    │
-    ▼
-FAISS Vector Store → indexed per session
-    │
-    ▼
-User Question → semantic search → top-K chunks retrieved
-    │
-    ▼
-LLM (Gemini / GPT) + custom prompt → grounded answer
+Browser → React (3000) → Express (4000) → Flask (5000)
 ```
 
----
+- Vite proxies `/api/*` → Express at port 4000
+- Express validates requests and proxies to Flask at port 5000
+- Flask runs all AI (embeddings, FAISS, LLM) and returns JSON
+- Express passes response back to React
 
-## API Endpoints
+## Tech Stack
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/upload` | Upload and process a PDF |
-| `POST` | `/api/summarize` | Generate structured summary |
-| `POST` | `/api/keywords` | Extract keywords |
-| `POST` | `/api/insights` | Extract insights & novelty |
-| `POST` | `/api/ask` | Ask a question (RAG) |
-| `GET` | `/api/chat-history` | Get Q&A chat history |
-| `POST` | `/api/chat-history/clear` | Clear chat history |
-| `GET` | `/api/session-info` | Get session metadata |
-| `POST` | `/api/download-summary` | Download summary as PDF |
-| `POST` | `/api/export-keywords` | Export keywords as JSON |
-
----
-
-## Prompt Engineering
-
-All prompts are defined in `modules/prompt_templates.py` and are designed to:
-
-- **Minimize hallucinations** by strictly restricting answers to retrieved context
-- **Maintain academic language** appropriate for research paper analysis
-- **Return structured output** (markdown sections, JSON for keywords)
-- **Provide a fallback** response: *"Information not found in the uploaded document."*
-
----
-
-## Skills Demonstrated
-
-This project demonstrates:
-
-- **AI Agent Development** — End-to-end autonomous document analysis pipeline
-- **LangChain** — RetrievalQA chains, PromptTemplate, document loaders
-- **RAG (Retrieval-Augmented Generation)** — FAISS retrieval + LLM generation
-- **Prompt Engineering** — Custom prompts for summarization, QA, keywords, novelty
-- **Vector Databases** — FAISS indexing, similarity search, per-session indices
-- **LLM Integration** — OpenAI and Google Gemini provider abstraction
-- **Semantic Search** — HuggingFace sentence transformers + cosine similarity
-- **Flask Development** — REST APIs, session management, file handling
-- **Full-Stack Development** — Responsive UI with Bootstrap 5 + vanilla JS
-
----
-
-## License
-
-MIT License
+| Layer    | Technology |
+|----------|-----------|
+| Frontend | React 18, Vite, React Router, react-dropzone, react-markdown, react-hot-toast |
+| Backend  | Node.js 24, Express 4, Multer, Axios |
+| AI Engine| Python 3.13, Flask, LangChain 1.x, FAISS, HuggingFace, Google Gemini |
